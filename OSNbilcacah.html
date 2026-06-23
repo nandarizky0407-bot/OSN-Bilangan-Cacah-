@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSN Bilangan Cacah - Gamer Edition PRO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Share+Tech+Mono&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: #131a2c;
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff007f;
+            --neon-purple: #9d4edd;
+            --text-light: #e2e8f0;
+            --rgb-gradient: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-purple));
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            background-color: #05070b; 
+            color: var(--text-light);
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .slide-container {
+            width: 1100px;
+            height: 670px;
+            background-color: var(--bg-dark);
+            border-radius: 20px;
+            position: relative;
+            padding: 40px;
+            display: none; 
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            border: 2px solid #1e293b;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .slide-container.active { display: flex; }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: var(--rgb-gradient);
+            box-shadow: 0 2px 20px var(--neon-cyan);
+            z-index: 10;
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+        
+        .slide-title {
+            font-size: 32px;
+            color: #ffffff;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slide-title i { color: var(--neon-cyan); }
+        p, li { font-size: 20px; color: #94a3b8; line-height: 1.5; }
+
+        .equation-box {
+            font-family: 'Share Tech Mono', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 4px solid var(--neon-magenta);
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 24px;
+            margin: 10px 0;
+            box-shadow: inset 0 0 10px rgba(255, 0, 127, 0.2);
+            display: inline-block;
+        }
+
+        .highlight-neon { color: var(--neon-cyan); font-weight: bold; text-shadow: 0 0 5px var(--neon-cyan); }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .option-card {
+            background: var(--bg-card);
+            border: 2px solid #1e293b;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 22px;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: bold;
+            color: var(--text-light);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .option-card.correct-ans {
+            background: #042f1a !important;
+            border-color: #10b981 !important;
+            color: #34d399 !important;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .option-card.wrong-ans {
+            background: #450a0a !important;
+            border-color: #ef4444 !important;
+            color: #f87171 !important;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .hud-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(19, 26, 44, 0.6);
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            margin-top: 15px;
+        }
+
+        .hud-center-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-cyan { background: var(--neon-cyan); color: #000; box-shadow: 0 0 10px rgba(0, 240, 255, 0.4); }
+        .btn-cyan:hover { background: #fff; box-shadow: 0 0 20px #fff; }
+        .btn-magenta { background: var(--neon-magenta); color: #fff; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4); }
+        .btn-purple { background: var(--neon-purple); color: #fff; }
+        .btn-outline { background: transparent; border: 2px solid #334155; color: #94a3b8; }
+        .btn-outline:hover { border-color: #fff; color: #fff; }
+
+        .game-timer {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 26px;
+            color: var(--neon-magenta);
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gamer-input {
+            background: #05070b;
+            border: 2px solid #1e293b;
+            padding: 15px 25px;
+            border-radius: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            color: #fff;
+            outline: none;
+            text-align: center;
+            width: 350px;
+        }
+
+        .layout-center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; gap: 20px; }
+        .layout-split { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; height: 75%; align-items: center; }
+
+        .stat-badge {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #1e293b;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-number { font-family: 'Share Tech Mono', monospace; font-size: 30px; color: var(--neon-cyan); }
+
+        .line-chart-box {
+            border-left: 2px solid var(--neon-purple);
+            border-bottom: 2px solid var(--neon-purple);
+            height: 160px;
+            position: relative;
+            margin-top: 15px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 0 10px;
+        }
+        .chart-pillar {
+            width: 14px;
+            background: linear-gradient(to top, var(--neon-purple), var(--neon-cyan));
+            border-radius: 4px 4px 0 0;
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        .box-pembahasan {
+            background: #0f172a;
+            border: 1px dashed var(--neon-cyan);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container active" id="s1">
+        <div class="layout-center">
+            <h3 style="color: var(--neon-magenta); letter-spacing: 4px;">LEVEL 01: INITIATION</h3>
+            <h1 style="font-size: 56px; text-shadow: 0 0 20px var(--neon-purple);">OSN BILANGAN CACAH</h1>
+            <p style="font-size: 22px; margin-bottom: 20px;">Misi Penguasaan Konsep & Logika Matematika</p>
+            <input type="text" class="gamer-input" placeholder="INPUT NICKNAME KAMU...">
+            <p style="margin-top: 20px; font-weight: bold; color: var(--neon-cyan);">Materi By: Ananda Nabila</p>
+            <button class="btn-action btn-cyan" onclick="nextSlide(1)">Mulai Quest <i class="fa-solid fa-gamepad"></i></button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s2">
+        <h2 class="slide-title"><i class="fa-solid fa-bullseye"></i> Quest Objectives (Tujuan Pembelajaran)</h2>
+        <div style="display: flex; flex-direction: column; gap: 20px; margin: auto 0;">
+            <div style="background: var(--bg-card); padding: 25px; border-radius: 12px; border-left: 5px solid var(--neon-cyan);">
+                <h3 style="color: #fff; margin-bottom: 5px;">01. Deteksi Pola OSN</h3>
+                <p>Siswa mampu mengenali pola tersembunyi dan struktur mutakhir dalam soal-soal kompetisi Bilangan Cacah asli.</p>
+            </div>
+            <div style="background: var(--bg-card); padding: 25px; border-radius: 12px; border-left: 5px solid var(--neon-magenta);">
+                <h3 style="color: #fff; margin-bottom: 5px;">02. Eksekusi Dasar Logika</h3>
+                <p>Siswa dapat menaklukkan soal dasar bilangan cacah dengan akurasi mutluk tanpa terjebak komputasi manual berulang.</p>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(2)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(2)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s3">
+        <h2 class="slide-title"><i class="fa-solid fa-book-open"></i> Database 01: Deret Gauss Cepat</h2>
+        <div class="layout-split">
+            <div>
+                <p style="color: #fff; font-size: 22px; font-weight: bold;">Problem Target:</p>
+                <div class="equation-box">1 + 2 + 3 + 4 + ... + 49 + 50 = ???</div>
+                <p>Menghitung manual satu per satu adalah cara lambat yang memicu kekalahan waktu!</p>
+                <p><span class="highlight-neon">Trik Gamer:</span> Gunakan taktik Penggabungan Simetris (Metode Gauss). Pasangkan angka paling kiri dengan paling kanan.</p>
+                <div class="equation-box" style="border-color: var(--neon-cyan);">
+                    (1 + 50) = 51 <br>
+                    (2 + 49) = 51 <br>
+                    Total Pasangan = 50 / 2 = 25 pasang.
+                </div>
+            </div>
+            <div style="text-align: center; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 12px;">
+                <h3 style="color: var(--neon-magenta); margin-bottom: 15px;">MAIN FORMULA</h3>
+                <div class="equation-box" style="font-size: 32px; color: var(--neon-cyan);">S = n(n + 1) / 2</div>
+                <p style="font-size: 16px;">Maka: 25 × 51 = <span class="highlight-neon">1275</span></p>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(3)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(3)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s4">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="slide-title"><i class="fa-solid fa-crosshairs"></i> Speed Challenge 01 <span id="soal-counter-1" style="color: var(--neon-cyan); font-size: 18px;">(Variasi: 1/20)</span></h2>
+            <div class="game-timer">
+                <i class="fa-solid fa-stopwatch"></i> <span id="timer-display-1">05:00</span>
+                <button class="btn-action btn-cyan" style="padding: 4px 10px; font-size: 11px;" id="start-btn-1" onclick="startTimer(1)">START</button>
+            </div>
+        </div>
+        
+        <div>
+            <p style="font-size: 24px; color: #fff; margin-bottom: 15px;" id="question-text-1">Berapakah hasil dari eksekusi deret berurutan berikut: <br><span class="highlight-neon">1 + 2 + 3 + ... + 100</span> ?</p>
+            <div class="grid-options" id="options-container-1">
+                </div>
+            <div class="box-pembahasan" id="p1">
+                </div>
+        </div>
+
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(4)">Slide Sebelumnya</button>
+            <div class="hud-center-controls">
+                <button class="btn-action btn-magenta" id="btn-p-1" disabled onclick="togglePembahasan('p1')">Pembahasan Locked</button>
+                <button class="btn-action btn-purple" onclick="generateNextQuestion1()">Ganti Variasi Soal</button>
+            </div>
+            <button class="btn-action btn-cyan" onclick="nextSlide(4)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s5">
+        <h2 class="slide-title"><i class="fa-solid fa-chart-line"></i> Leaderboard & Speed Analytics 01</h2>
+        <div class="layout-split" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3>Grafik Performa 20 Soal Serupa</h3>
+                <div class="line-chart-box">
+                    <div class="chart-pillar" style="height: 80%"></div>
+                    <div class="chart-pillar" style="height: 65%"></div>
+                    <div class="chart-pillar" style="height: 40%"></div>
+                    <div class="chart-pillar" style="height: 25%"></div>
+                    <div class="chart-pillar" style="height: 15%"></div>
+                    <div class="chart-pillar" style="height: 10%"></div>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="stat-badge">
+                    <p>WAKTU TERCEPAT</p>
+                    <div class="stat-number">12 Detik</div>
+                    <span style="color: var(--neon-cyan); font-weight: bold;">[ KATEGORI: SUPER CEPAT ]</span>
+                </div>
+                <div class="stat-badge">
+                    <p>RATA-RATA EKSEKUSI</p>
+                    <div class="stat-number">45 Detik</div>
+                    <span style="color: var(--neon-purple); font-weight: bold;">[ KATEGORI: SANGAT CEPAT ]</span>
+                </div>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(5)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(5)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s6">
+        <h2 class="slide-title"><i class="fa-solid fa-database"></i> Database 02: Pola Digit Satuan (Eksponen)</h2>
+        <div class="layout-split">
+            <div>
+                <p style="color: #fff; font-size: 22px;">Problem Target:</p>
+                <div class="equation-box">Berapa angka satuan dari 2<sup>2026</sup>?</div>
+                <p>Jangan menghitung eksponen raksasa ini secara penuh!</p>
+                <p><span class="highlight-neon">Trik Gamer:</span> Angka satuan selalu berulang dalam siklus teratur. Mari petakan sisa siklusnya.</p>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid #1e293b;">
+                <p>Siklus Pangkat 2:</p>
+                <p>2¹ = <span class="highlight-neon">2</span> | 2² = <span class="highlight-neon">4</span> | 2³ = <span class="highlight-neon">8</span> | 2⁴ = 1<span class="highlight-neon">6</span></p>
+                <p>Pola berulang tiap <span class="highlight-neon">4 kali</span>: [2, 4, 8, 6]</p>
+                <div class="equation-box">2026 ÷ 4 = 506 (Sisa 2)</div>
+                <p>Sisa 2 = Ambil urutan ke-2 dalam pola = <span class="highlight-neon">4</span></p>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(6)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(6)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s7">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="slide-title"><i class="fa-solid fa-crosshairs"></i> Speed Challenge 02 <span id="soal-counter-2" style="color: var(--neon-cyan); font-size: 18px;">(Variasi: 1/20)</span></h2>
+            <div class="game-timer">
+                <i class="fa-solid fa-stopwatch"></i> <span id="timer-display-2">05:00</span>
+                <button class="btn-action btn-cyan" style="padding: 4px 10px; font-size: 11px;" id="start-btn-2" onclick="startTimer(2)">START</button>
+            </div>
+        </div>
+        
+        <div>
+            <p style="font-size: 24px; color: #fff; margin-bottom: 15px;" id="question-text-2">Tentukan angka satuan dari eksponen raksasa berikut: <br><span class="highlight-neon">3<sup>101</sup></span> !</p>
+            <div class="grid-options" id="options-container-2">
+                </div>
+            <div class="box-pembahasan" id="p2">
+                </div>
+        </div>
+
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(7)">Slide Sebelumnya</button>
+            <div class="hud-center-controls">
+                <button class="btn-action btn-magenta" id="btn-p-2" disabled onclick="togglePembahasan('p2')">Pembahasan Locked</button>
+                <button class="btn-action btn-purple" onclick="generateNextQuestion2()">Ganti Variasi Soal</button>
+            </div>
+            <button class="btn-action btn-cyan" onclick="nextSlide(7)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s8">
+        <h2 class="slide-title"><i class="fa-solid fa-chart-line"></i> Leaderboard & Speed Analytics 02</h2>
+        <div class="layout-split" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3>Grafik Performa 20 Soal Eksponen</h3>
+                <div class="line-chart-box">
+                    <div class="chart-pillar" style="height: 90%; background: var(--neon-magenta);"></div>
+                    <div class="chart-pillar" style="height: 70%; background: var(--neon-magenta);"></div>
+                    <div class="chart-pillar" style="height: 50%; background: var(--neon-magenta);"></div>
+                    <div class="chart-pillar" style="height: 30%; background: var(--neon-magenta);"></div>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="stat-badge">
+                    <p>WAKTU TERCEPAT</p>
+                    <div class="stat-number">8 Detik</div>
+                    <span style="color: var(--neon-cyan); font-weight: bold;">[ KATEGORI: SUPER CEPAT ]</span>
+                </div>
+                <div class="stat-badge">
+                    <p>RATA-RATA EKSEKUSI</p>
+                    <div class="stat-number">1.5 Menit</div>
+                    <span style="color: #f59e0b; font-weight: bold;">[ KATEGORI: CEPAT ]</span>
+                </div>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(8)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(8)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s9">
+        <h2 class="slide-title"><i class="fa-solid fa-database"></i> Database 03: Logika Pemfaktoran Selisih</h2>
+        <div class="layout-split">
+            <div>
+                <p style="color: #fff; font-size: 20px;">Problem Target:</p>
+                <p style="color:#fff; font-style: italic;">"Hasil kali dua bilangan cacah berselisih 5 adalah 84. Berapa jumlah kedua bilangan tersebut?"</p>
+                <p>Hindari membuat persamaan kuadrat rumit jika bisa memakai logika tebak faktor kilat!</p>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px;">
+                <p><span class="highlight-neon">Trik Gamer: Breaking Down 84</span></p>
+                <p>Cari faktor perkalian angka 84 yang memiliki gap/selisih tepat 5 angka:</p>
+                <p>• 6 × 14 = 84 (Selisih 8 - Salah)</p>
+                <p>• <span class="highlight-neon">7 × 12 = 84</span> (Selisih 5 - Kemenangan Mutlak!)</p>
+                <p>Maka angka tersebut adalah 7 dan 12. Jumlahnya: 7 + 12 = <span class="highlight-neon">19</span>.</p>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(9)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(9)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s10">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="slide-title"><i class="fa-solid fa-crosshairs"></i> Speed Challenge 03 <span id="soal-counter-3" style="color: var(--neon-cyan); font-size: 18px;">(Variasi: 1/20)</span></h2>
+            <div class="game-timer">
+                <i class="fa-solid fa-stopwatch"></i> <span id="timer-display-3">05:00</span>
+                <button class="btn-action btn-cyan" style="padding: 4px 10px; font-size: 11px;" id="start-btn-3" onclick="startTimer(3)">START</button>
+            </div>
+        </div>
+        
+        <div>
+            <p style="font-size: 24px; color: #fff; margin-bottom: 15px;" id="question-text-3">Dua bilangan cacah memiliki selisih 3 dan hasil kali 40. Jumlah kedua bilangan tersebut adalah...</p>
+            <div class="grid-options" id="options-container-3">
+                </div>
+            <div class="box-pembahasan" id="p3">
+                </div>
+        </div>
+
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(10)">Slide Sebelumnya</button>
+            <div class="hud-center-controls">
+                <button class="btn-action btn-magenta" id="btn-p-3" disabled onclick="togglePembahasan('p3')">Pembahasan Locked</button>
+                <button class="btn-action btn-purple" onclick="generateNextQuestion3()">Ganti Variasi Soal</button>
+            </div>
+            <button class="btn-action btn-cyan" onclick="nextSlide(10)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s11">
+        <h2 class="slide-title"><i class="fa-solid fa-chart-line"></i> Leaderboard & Speed Analytics 03</h2>
+        <div class="layout-split" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3>Grafik Performa 20 Soal Logika Bilangan</h3>
+                <div class="line-chart-box">
+                    <div class="chart-pillar" style="height: 95%; background: var(--neon-cyan);"></div>
+                    <div class="chart-pillar" style="height: 75%; background: var(--neon-cyan);"></div>
+                    <div class="chart-pillar" style="height: 55%; background: var(--neon-cyan);"></div>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="stat-badge">
+                    <p>RATA-RATA EKSEKUSI SOAL CERITA</p>
+                    <div class="stat-number">3 Menit</div>
+                    <span style="color: #f59e0b; font-weight: bold;">[ KATEGORI: BAIK / NORMAL ]</span>
+                </div>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(11)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(11)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s12">
+        <h2 class="slide-title"><i class="fa-solid fa-database"></i> Database 04: Berburu Angka Nol (Trailing Zeros)</h2>
+        <div class="layout-split">
+            <div>
+                <p style="color: #fff; font-size: 20px;">Problem Target:</p>
+                <p style="color:#fff; font-style: italic;">"Berapa banyak angka 0 berurutan di ujung akhir perkalian 1 × 2 × 3 × ... × 29 × 30?"</p>
+                <p>Angka 0 terbentuk dari perkalian unsur <span class="highlight-neon">2 × 5</span>. Karena komponen angka 2 melimpah di setiap angka genap, kita cukup berburu jumlah kemunculan angka 5!</p>
+            </div>
+            <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px;">
+                <p><span class="highlight-neon">Trik Legenda (Legendre Concept):</span></p>
+                <p>Bagi total rentang atas dengan kelipatan 5 secara bertahap:</p>
+                <p>1. Tahap 1: 30 ÷ 5 = <span class="highlight-neon">6</span></p>
+                <p>2. Tahap 2: 30 ÷ 25 = <span class="highlight-neon">1</span></p>
+                <p>Total Angka Nol Berurutan = 6 + 1 = <span class="highlight-neon">7 angka nol</span>.</p>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(12)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(12)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s13">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="slide-title"><i class="fa-solid fa-crosshairs"></i> Speed Challenge 04 <span id="soal-counter-4" style="color: var(--neon-cyan); font-size: 18px;">(Variasi: 1/20)</span></h2>
+            <div class="game-timer">
+                <i class="fa-solid fa-stopwatch"></i> <span id="timer-display-4">05:00</span>
+                <button class="btn-action btn-cyan" style="padding: 4px 10px; font-size: 11px;" id="start-btn-4" onclick="startTimer(4)">START</button>
+            </div>
+        </div>
+        
+        <div>
+            <p style="font-size: 24px; color: #fff; margin-bottom: 15px;" id="question-text-4">Berapa banyak angka nol berurutan di ujung akhir produk perkalian: <br><span class="highlight-neon">1 × 2 × 3 × ... × 100</span> ?</p>
+            <div class="grid-options" id="options-container-4">
+                </div>
+            <div class="box-pembahasan" id="p4">
+                </div>
+        </div>
+
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(13)">Slide Sebelumnya</button>
+            <div class="hud-center-controls">
+                <button class="btn-action btn-magenta" id="btn-p-4" disabled onclick="togglePembahasan('p4')">Pembahasan Locked</button>
+                <button class="btn-action btn-purple" onclick="generateNextQuestion4()">Ganti Variasi Soal</button>
+            </div>
+            <button class="btn-action btn-cyan" onclick="nextSlide(13)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s14">
+        <h2 class="slide-title"><i class="fa-solid fa-chart-line"></i> Leaderboard & Speed Analytics 04</h2>
+        <div class="layout-split" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3>Grafik Konsistensi Kecepatan Faktorial</h3>
+                <div class="line-chart-box">
+                    <div class="chart-pillar" style="height: 40%; background: var(--neon-purple);"></div>
+                    <div class="chart-pillar" style="height: 42%; background: var(--neon-purple);"></div>
+                    <div class="chart-pillar" style="height: 39%; background: var(--neon-purple);"></div>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="stat-badge">
+                    <p>KONSISTENSI GRAFIK</p>
+                    <div class="stat-number">40 Detik</div>
+                    <span style="color: var(--neon-cyan); font-weight: bold;">[ KATEGORI: SANGAT CEPAT ]</span>
+                </div>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(14)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(14)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s15">
+        <h2 class="slide-title"><i class="fa-solid fa-square-poll-vertical"></i> Quest Completed: Final Report</h2>
+        <div class="content-area">
+            <div style="display: flex; justify-content: space-around; margin: 30px 0;">
+                <div class="stat-badge" style="width: 250px; border-top: 4px solid var(--neon-cyan);">
+                    <h3>TOTAL SKOR MAP</h3>
+                    <div class="stat-number" style="font-size: 46px;">95/100</div>
+                </div>
+                <div class="stat-badge" style="width: 250px; border-top: 4px solid var(--neon-magenta);">
+                    <h3>RATA SPEED</h3>
+                    <div class="stat-number" style="font-size: 46px; color: var(--neon-magenta);">42 Detik</div>
+                </div>
+                <div class="stat-badge" style="width: 250px; border-top: 4px solid var(--neon-purple);">
+                    <h3>RANKING</h3>
+                    <div class="stat-number" style="font-size: 46px; color: var(--neon-purple);">MASTER</div>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 22px; color: #fff;">Selamat! Analisis algoritma pengerjaanmu menunjukkan indikator <span class="highlight-neon">Sangat Cepat</span> dalam mengeksekusi operasi Bilangan Cacah tingkat tinggi.</p>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(15)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(15)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s16">
+        <h2 class="slide-title"><i class="fa-solid fa-mirror"></i> Post-Game Reflection (Refleksi Diri)</h2>
+        <div class="layout-split" style="grid-template-columns: 1fr 1fr; margin-top: 20px;">
+            <div style="background: rgba(0,240,255,0.05); padding: 25px; border-radius: 12px; border: 1px solid var(--neon-cyan);">
+                <h3 style="color: var(--neon-cyan); margin-bottom: 10px;"><i class="fa-solid fa-circle-check"></i> Skill Unlocked</h3>
+                <p style="color:#fff;">Kamu kini menguasai cara menjinakkan deret aritmetika simetris, membongkar siklus satuan pangkat raksasa, dan mencari trailing zeros tanpa hambatan.</p>
+            </div>
+            <div style="background: rgba(255,0,127,0.05); padding: 25px; border-radius: 12px; border: 1px solid var(--neon-magenta);">
+                <h3 style="color: var(--neon-magenta); margin-bottom: 10px;"><i class="fa-solid fa-triangle-exclamation"></i> XP Buff Needed</h3>
+                <p style="color:#fff;">Tetap waspada dan teliti pada jebakan soal cerita berbasis pemfaktoran tak langsung. Terus asah kecepatan pembagian bersisa.</p>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <button class="btn-action btn-outline" onclick="prevSlide(16)">Slide Sebelumnya</button>
+            <button class="btn-action btn-cyan" onclick="nextSlide(16)">Slide Selanjutnya</button>
+        </div>
+    </div>
+
+    <div class="slide-container" id="s17" style="background: radial-gradient(circle at center, #131a2c 0%, #05070b 100%);">
+        <div class="layout-center">
+            <i class="fa-solid fa-trophy" style="font-size: 90px; color: #fbbf24; filter: drop-shadow(0 0 20px #fbbf24);"></i>
+            <h1 style="font-size: 64px; color: #fff; text-shadow: 0 0 20px var(--neon-cyan);">GG WP!</h1>
+            <p style="font-size: 24px; color: var(--neon-cyan);">Quest Latihan Soal OSN Selesai Hari Ini!</p>
+            <p style="font-style: italic; max-width: 600px; color: #64748b;">"Matematika di arena olimpiade bukan perihal menghitung angka mati, melainkan seni melihat keteraturan pola logika."</p>
+            <div style="margin-top: 20px; background: rgba(255,255,255,0.05); padding: 12px 35px; border-radius: 30px; border: 1px solid #334155;">
+                Ananda Nabila | Master Mentor OSN Matematika
+            </div>
+        </div>
+        <div class="hud-panel" style="justify-content: flex-start;">
+            <button class="btn-action btn-outline" onclick="prevSlide(17)">Slide Sebelumnya</button>
+        </div>
+    </div>
+
+
+    <script>
+        // AUDIO RETRO GAME ENGINE
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if (type === 'correct') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(70, audioCtx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // SLIDE NAVIGATOR CORE
+        function nextSlide(currentIdx) {
+            document.getElementById('s' + currentIdx).classList.remove('active');
+            document.getElementById('s' + (currentIdx + 1)).classList.add('active');
+            stopAllTimers();
+        }
+        function prevSlide(currentIdx) {
+            document.getElementById('s' + currentIdx).classList.remove('active');
+            document.getElementById('s' + (currentIdx - 1)).classList.add('active');
+            stopAllTimers();
+        }
+
+        // INTERACTIVE HUD ANSWER VERIFIER
+        function checkAnswer(element, isCorrect, pembahasanId, challengeNum) {
+            let targetPembahasanBtn = document.getElementById('btn-p-' + challengeNum);
+            
+            if (isCorrect) {
+                element.className = "option-card correct-ans";
+                playSound('correct');
+                
+                if(timers[challengeNum]) {
+                    clearInterval(timers[challengeNum]);
+                    document.getElementById('timer-display-' + challengeNum).innerHTML += " <span style='color:#10b981; font-size:16px;'>[CLEARED]</span>";
+                }
+
+                targetPembahasanBtn.removeAttribute('disabled');
+                targetPembahasanBtn.innerText = "Buka Pembahasan ✔";
+                targetPembahasanBtn.className = "btn-action btn-cyan";
+            } else {
+                element.className = "option-card wrong-ans";
+                playSound('wrong');
+                
+                targetPembahasanBtn.removeAttribute('disabled');
+                targetPembahasanBtn.innerText = "Buka Pembahasan ✔";
+                targetPembahasanBtn.className = "btn-action btn-cyan";
+            }
+        }
+
+        function togglePembahasan(id) {
+            let box = document.getElementById(id);
+            box.style.display = (box.style.display === "none" || box.style.display === "") ? "block" : "none";
+        }
+
+        // TIMER UTILITY ENGINE
+        let timers = {};
+        let timeRemaining = { 1: 300, 2: 300, 3: 300, 4: 300 };
+
+        function startTimer(num) {
+            if(timers[num]) clearInterval(timers[num]);
+            let display = document.getElementById('timer-display-' + num);
+            document.getElementById('start-btn-' + num).style.display = 'none';
+            
+            timers[num] = setInterval(() => {
+                let minutes = Math.floor(timeRemaining[num] / 60);
+                let seconds = timeRemaining[num] % 60;
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                display.innerText = minutes + ":" + seconds;
+                
+                if (--timeRemaining[num] < 0) {
+                    clearInterval(timers[num]);
+                    display.innerText = "TIME OUT";
+                }
+            }, 1000);
+        }
+
+        function stopAllTimers() {
+            Object.keys(timers).forEach(key => clearInterval(timers[key]));
+        }
+
+        function resetTimerForChallenge(num) {
+            if(timers[num]) {
+                clearInterval(timers[num]);
+            }
+            timeRemaining[num] = 300; 
+            document.getElementById('timer-display-' + num).innerText = "05:00";
+            document.getElementById('start-btn-' + num).style.display = 'inline-block'; 
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // DYNAMIC MATH VARIATION ENGINE
+        let currentIdx1 = 1, currentIdx2 = 1, currentIdx3 = 1, currentIdx4 = 1;
+
+        // Challenge 1 Generator: Deret Gauss
+        function generateNextQuestion1() {
+            resetTimerForChallenge(1); 
+            
+            currentIdx1 = (currentIdx1 % 20) + 1;
+            document.getElementById('soal-counter-1').innerText = `(Variasi: ${currentIdx1}/20)`;
+            let maxNum = 40 + (currentIdx1 * 5); 
+            let correctAns = (maxNum * (maxNum + 1)) / 2;
+            
+            document.getElementById('question-text-1').innerHTML = `Berapakah hasil dari eksekusi deret berurutan berikut: <br><span class="highlight-neon">1 + 2 + 3 + ... + ${maxNum}</span> ?`;
+            
+            let rawOptions = [
+                { value: correctAns, isCorrect: true },
+                { value: correctAns - 20, isCorrect: false },
+                { value: correctAns + 15, isCorrect: false },
+                { value: correctAns + 100, isCorrect: false }
+            ];
+            shuffleArray(rawOptions);
+
+            let optionsHtml = '';
+            let letters = ['A','B','C','D'];
+            rawOptions.forEach((item, i) => {
+                optionsHtml += `<div class="option-card" onclick="checkAnswer(this, ${item.isCorrect}, 'p1', 1)"><span>${letters[i]}</span> ${item.value}</div>`;
+            });
+
+            document.getElementById('options-container-1').innerHTML = optionsHtml;
+            document.getElementById('p1').innerHTML = `<p><span class="highlight-neon">Cheat Sheet:</span> Pasangkan ujung ke ujung! <span class="equation-box">${maxNum} × ${maxNum + 1} / 2 = ${correctAns}</span></p>`;
+            document.getElementById('p1').style.display = 'none';
+            document.getElementById('btn-p-1').setAttribute('disabled', 'true');
+            document.getElementById('btn-p-1').innerText = "Pembahasan Locked";
+            document.getElementById('btn-p-1').className = "btn-action btn-magenta";
+        }
+
+        // Challenge 2 Generator: Eksponen Satuan (PERBAIKAN FORMAT NOTASI PANGKAT)
+        function generateNextQuestion2() {
+            resetTimerForChallenge(2); 
+            
+            currentIdx2 = (currentIdx2 % 20) + 1;
+            document.getElementById('soal-counter-2').innerText = `(Variasi: ${currentIdx2}/20)`;
+            let base = [2, 3, 7, 8][currentIdx2 % 4];
+            let pangkat = 100 + currentIdx2 * 7;
+            
+            let pola = {
+                2: [6, 2, 4, 8], 3: [1, 3, 9, 7], 7: [1, 7, 9, 3], 8: [1, 8, 4, 2]
+            };
+            let correctAns = pola[base][pangkat % 4];
+
+            // PERBAIKAN: Menggunakan tag <sup> untuk menampilkan format pangkat matematika yang valid
+            document.getElementById('question-text-2').innerHTML = `Tentukan angka satuan dari eksponen raksasa berikut: <br><span class="highlight-neon">${base}<sup>${pangkat}</sup></span> !`;
+            
+            let wrongVals = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => n !== correctAns);
+            shuffleArray(wrongVals); 
+            
+            let rawOptions = [
+                { value: correctAns, isCorrect: true },
+                { value: wrongVals[0], isCorrect: false },
+                { value: wrongVals[1], isCorrect: false },
+                { value: wrongVals[2], isCorrect: false }
+            ];
+            shuffleArray(rawOptions); 
+
+            let optionsHtml = '';
+            let letters = ['A','B','C','D'];
+            rawOptions.forEach((item, i) => {
+                optionsHtml += `<div class="option-card" onclick="checkAnswer(this, ${item.isCorrect}, 'p2', 2)"><span>${letters[i]}</span> ${item.value}</div>`;
+            });
+
+            document.getElementById('options-container-2').innerHTML = optionsHtml;
+            document.getElementById('p2').innerHTML = `<p><span class="highlight-neon">Cheat Sheet:</span> Pola satuan berulang tiap 4 kali. Bagi pangkat: <span class="equation-box">${pangkat} ÷ 4 Sisa = ${pangkat % 4}</span>, maka satuannya adalah <span class="highlight-neon">${correctAns}</span>.</p>`;
+            document.getElementById('p2').style.display = 'none';
+            document.getElementById('btn-p-2').setAttribute('disabled', 'true');
+            document.getElementById('btn-p-2').innerText = "Pembahasan Locked";
+            document.getElementById('btn-p-2').className = "btn-action btn-magenta";
+        }
+
+        // Challenge 3 Generator: Pemfaktoran
+        function generateNextQuestion3() {
+            resetTimerForChallenge(3); 
+            
+            currentIdx3 = (currentIdx3 % 20) + 1;
+            document.getElementById('soal-counter-3').innerText = `(Variasi: ${currentIdx3}/20)`;
+            let angkaKecil = 4 + currentIdx3; 
+            let selisih = 2 + (currentIdx3 % 3);
+            let angkaBesar = angkaKecil + selisih;
+            let hasilKali = angkaKecil * angkaBesar;
+            let correctAns = angkaKecil + angkaBesar;
+
+            document.getElementById('question-text-3').innerHTML = `Dua bilangan cacah memiliki selisih ${selisih} dan hasil kali ${hasilKali}. Jumlah kedua bilangan tersebut adalah...`;
+            
+            let rawOptions = [
+                { value: correctAns, isCorrect: true },
+                { value: correctAns - 4, isCorrect: false },
+                { value: correctAns + 3, isCorrect: false },
+                { value: correctAns + 8, isCorrect: false }
+            ];
+            shuffleArray(rawOptions);
+
+            let optionsHtml = '';
+            let letters = ['A','B','C','D'];
+            rawOptions.forEach((item, i) => {
+                optionsHtml += `<div class="option-card" onclick="checkAnswer(this, ${item.isCorrect}, 'p3', 3)"><span>${letters[i]}</span> ${item.value}</div>`;
+            });
+
+            document.getElementById('options-container-3').innerHTML = optionsHtml;
+            document.getElementById('p3').innerHTML = `<p><span class="highlight-neon">Cheat Sheet:</span> Cari faktor dari ${hasilKali} yang selisihnya ${selisih} Ketemu angka <span class="highlight-neon">${angkaKecil} × ${angkaBesar}</span>. Jumlahnya = ${angkaKecil} + ${angkaBesar} = ${correctAns}.</p>`;
+            document.getElementById('p3').style.display = 'none';
+            document.getElementById('btn-p-3').setAttribute('disabled', 'true');
+            document.getElementById('btn-p-3').innerText = "Pembahasan Locked";
+            document.getElementById('btn-p-3').className = "btn-action btn-magenta";
+        }
+
+        // Challenge 4 Generator: Trailing Zeros
+        function generateNextQuestion4() {
+            resetTimerForChallenge(4); 
+            
+            currentIdx4 = (currentIdx4 % 20) + 1;
+            document.getElementById('soal-counter-4').innerText = `(Variasi: ${currentIdx4}/20)`;
+            let rangeAtas = 40 + (currentIdx4 * 10); 
+            
+            let tZeros = Math.floor(rangeAtas / 5) + Math.floor(rangeAtas / 25) + Math.floor(rangeAtas / 125);
+
+            document.getElementById('question-text-4').innerHTML = `Berapa banyak angka nol berurutan di ujung akhir produk perkalian: <br><span class="highlight-neon">1 × 2 × 3 × ... × ${rangeAtas}</span> ?`;
+            
+            let rawOptions = [
+                { value: tZeros, isCorrect: true },
+                { value: tZeros - 2, isCorrect: false },
+                { value: tZeros + 1, isCorrect: false },
+                { value: tZeros + 3, isCorrect: false }
+            ];
+            shuffleArray(rawOptions);
+
+            let optionsHtml = '';
+            let letters = ['A','B','C','D'];
+            rawOptions.forEach((item, i) => {
+                optionsHtml += `<div class="option-card" onclick="checkAnswer(this, ${item.isCorrect}, 'p4', 4)"><span>${letters[i]}</span> ${item.value}</div>`;
+            });
+
+            document.getElementById('options-container-4').innerHTML = optionsHtml;
+            document.getElementById('p4').innerHTML = `<p><span class="highlight-neon">Cheat Sheet:</span> Bagi berantai dengan kelipatan 5: <br> • ${rangeAtas} ÷ 5 = ${Math.floor(rangeAtas/5)} <br> • ${rangeAtas} ÷ 25 = ${Math.floor(rangeAtas/25)} ${rangeAtas >= 125 ? `<br> • ${rangeAtas} ÷ 125 = ` + Math.floor(rangeAtas/125) : ''}. <br>Total = <span class="highlight-neon">${tZeros}</span>.</p>`;
+            document.getElementById('p4').style.display = 'none';
+            document.getElementById('btn-p-4').setAttribute('disabled', 'true');
+            document.getElementById('btn-p-4').innerText = "Pembahasan Locked";
+            document.getElementById('btn-p-4').className = "btn-action btn-magenta";
+        }
+
+        // Initialize First Questions on Web Load
+        window.onload = function() {
+            generateNextQuestion1();
+            generateNextQuestion2();
+            generateNextQuestion3();
+            generateNextQuestion4();
+        }
+    </script>
+</body>
+</html>
